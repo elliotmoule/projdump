@@ -5,13 +5,14 @@ namespace projdump.Engine.Analyzers.CSharp;
 
 public sealed class CSharpAnalyzer : IProjectAnalyzer
 {
-    // Generic cross-stack rules plus this stack's own.
-    static readonly IFileExclusionFilter ExclusionFilter = new CompositeExclusionFilter(
-        new VcsAndToolingExclusionFilter(),
-        new MinifiedAssetExclusionFilter(),
-        new CSharpExclusionFilter());
+	// Generic cross-stack rules plus this stack's own.
+	static readonly IFileExclusionFilter ExclusionFilter = new CompositeExclusionFilter(
+		new VcsAndToolingExclusionFilter(),
+		new MinifiedAssetExclusionFilter(),
+		new LockFileExclusionFilter(),
+		new CSharpExclusionFilter());
 
-    static readonly ITestFileDetector TestFileDetector = new CompositeTestFileDetector(
+	static readonly ITestFileDetector TestFileDetector = new CompositeTestFileDetector(
         new GenericTestPathDetector(),
         new CSharpTestFileDetector());
 

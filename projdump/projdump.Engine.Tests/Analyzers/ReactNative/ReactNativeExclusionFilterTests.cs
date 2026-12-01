@@ -15,11 +15,8 @@ public class ReactNativeExclusionFilterTests
 		Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
 	}
 
-	[TestCase("package-lock.json")]
-	[TestCase("yarn.lock")]
-	[TestCase("Podfile.lock")]
 	[TestCase("local.properties")]
-	public void IsExcluded_ReturnsTrue_ForLockAndMachineSpecificFiles(string fileName)
+	public void IsExcluded_ReturnsTrue_ForMachineSpecificFiles(string fileName)
 	{
 		Assert.That(_filter.IsExcluded(new FileInfo(fileName)), Is.True);
 	}

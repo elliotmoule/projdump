@@ -45,4 +45,11 @@ public class VcsAndToolingExclusionFilterTests
         var path = FakePaths.Combine("repo", ".vs", "config");
         Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.False);
     }
+
+	[Test]
+	public void IsExcluded_GitFolderInDifferentCase_ReturnsTrue()
+	{
+		var path = FakePaths.Combine("repo", ".GIT", "HEAD");
+		Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
+	}
 }

@@ -35,6 +35,18 @@ public class CSharpAnalyzerIntegrationTests
 	}
 
 	[Test]
+	public void Analyze_PackagesLockFile_IsExcluded()
+	{
+		using var temp = new TempProjectDirectory();
+		string csprojPath = BuildBasicProject(temp);
+		temp.WriteFile("packages.lock.json", "{}");
+
+		var analysis = new CSharpAnalyzer().Analyze(csprojPath, new ProjectAnalysisOptions());
+
+		Assert.That(analysis.AllFiles.Select(f => f.File.Name), Does.Not.Contain("packages.lock.json"));
+	}
+
+	[Test]
 	public void Analyze_PullsInTheRepositoryReadme_WhenTheProjectHasNone()
 	{
 		using var temp = new TempProjectDirectory();

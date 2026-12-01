@@ -22,15 +22,22 @@ public class VueExclusionFilterTests
         Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
     }
 
-    [TestCase("package-lock.json")]
-    [TestCase("yarn.lock")]
-    [TestCase("pnpm-lock.yaml")]
-    public void IsExcluded_ReturnsTrue_ForLockfiles(string fileName)
-    {
-        Assert.That(_filter.IsExcluded(new FileInfo(fileName)), Is.True);
-    }
+	[TestCase("auto-imports.d.ts")]
+	[TestCase("components.d.ts")]
+	[TestCase("typed-router.d.ts")]
+	public void IsExcluded_GeneratedTypings_ReturnsTrue(string fileName)
+	{
+		Assert.That(_filter.IsExcluded(new FileInfo(fileName)), Is.True);
+	}
 
-    [Test]
+	[Test]
+	public void IsExcluded_DistFolderInDifferentCase_ReturnsTrue()
+	{
+		var path = FakePaths.Combine("MyApp", "Dist", "index.html");
+		Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
+	}
+
+	[Test]
     public void IsExcluded_ReturnsFalse_ForRegularSourceFile()
     {
         var path = FakePaths.Combine("src", "OrderList.vue");

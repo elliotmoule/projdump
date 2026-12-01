@@ -9,6 +9,7 @@ public sealed class ReactNativeProjectAnalyzer : IProjectAnalyzer
 	static readonly IFileExclusionFilter ExclusionFilter = new CompositeExclusionFilter(
 		new VcsAndToolingExclusionFilter(),
 		new MinifiedAssetExclusionFilter(),
+		new LockFileExclusionFilter(),
 		new ReactNativeExclusionFilter());
 
 	static readonly ITestFileDetector TestFileDetector = new CompositeTestFileDetector(

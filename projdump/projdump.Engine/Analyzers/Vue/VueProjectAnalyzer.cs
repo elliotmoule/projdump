@@ -9,6 +9,7 @@ public sealed class VueProjectAnalyzer : IProjectAnalyzer
 	static readonly IFileExclusionFilter ExclusionFilter = new CompositeExclusionFilter(
 		new VcsAndToolingExclusionFilter(),
 		new MinifiedAssetExclusionFilter(),
+		new LockFileExclusionFilter(),
 		new VueExclusionFilter());
 
 	static readonly ITestFileDetector TestFileDetector = new CompositeTestFileDetector(
