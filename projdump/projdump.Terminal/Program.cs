@@ -17,7 +17,9 @@ class Program
 		IReadOnlyList<string> ExcludeDirs,
 		bool SearchReadme = false,
 		bool IncludeStats = false,
-		bool StatsOnly = false);
+		bool StatsOnly = false,
+		bool ExcludeScaffoldedModels = false,
+		bool IncludeData = false);
 
 	internal enum RecentMenuAction { RunSelected, EnterNewCommand, Quit }
 
@@ -54,9 +56,11 @@ class Program
 		Console.WriteLine("Options:");
 		Console.WriteLine("  --slim             Omit file contents; list filenames and sizes only");
 		Console.WriteLine("  --exclude-tests    Exclude test projects and test files");
+		Console.WriteLine("  --exclude-scaffolded      Exclude EF Core contexts and entities from dotnet ef scaffold (C# only)");
 		Console.WriteLine("  --scope <dir>      Restrict to a subdirectory (relative to project root)");
 		Console.WriteLine("  --exclude-dir <name>      Exclude a directory by name, anywhere in the tree (repeatable)");
 		Console.WriteLine("  --find-readme      Look in parent directories for a README when the project has none");
+		Console.WriteLine("  --include-data     Add a Data section for csv, tsv, jsonl and non-config json files");
 		Console.WriteLine("  --include-stats    Add a token statistics block to the report");
 		Console.WriteLine("  --stats            Print token statistics to the console; no report is written");
 		Console.WriteLine($"  --type <{string.Join("|", Registry.TypeKeys)}>   Force project type (auto-detected by default)");
@@ -70,6 +74,7 @@ class Program
 		Console.WriteLine("  projdump MyApp.sln");
 		Console.WriteLine("  projdump MyApp.sln output/context.md --slim");
 		Console.WriteLine("  projdump MyApp.sln --exclude-tests --scope src/MyApp.Api");
+		Console.WriteLine("  projdump MyApp.sln --exclude-scaffolded");
 		Console.WriteLine("  projdump MyApp.sln --stats");
 		Console.WriteLine("  projdump MyApp.Api.csproj --mode webapi");
 		Console.WriteLine("  projdump MyApp.Api.csproj --mode webapi --exclude-dir wwwroot");
@@ -134,7 +139,9 @@ class Program
 	{
 		bool slim = false;
 		bool excludeTests = false;
+		bool excludeScaffoldedModels = false;
 		bool searchReadme = false;
+		bool includeData = false;
 		bool includeStats = false;
 		bool statsOnly = false;
 		string? scopeDir = null;
@@ -154,8 +161,14 @@ class Program
 				case "--exclude-tests":
 					excludeTests = true;
 					break;
+				case "--exclude-scaffolded":
+					excludeScaffoldedModels = true;
+					break;
 				case "--find-readme":
 					searchReadme = true;
+					break;
+				case "--include-data":
+					includeData = true;
 					break;
 				case "--include-stats":
 					includeStats = true;
@@ -212,7 +225,9 @@ class Program
 			ExcludeDirs: excludeDirs,
 			SearchReadme: searchReadme,
 			IncludeStats: includeStats,
-			StatsOnly: statsOnly);
+			StatsOnly: statsOnly,
+			ExcludeScaffoldedModels: excludeScaffoldedModels,
+			IncludeData: includeData);
 	}
 
 	/// <summary>
@@ -284,7 +299,9 @@ class Program
 		var flags = new List<string>();
 		if (command.Slim) flags.Add("--slim");
 		if (command.ExcludeTests) flags.Add("--exclude-tests");
+		if (command.ExcludeScaffoldedModels) flags.Add("--exclude-scaffolded");
 		if (command.SearchReadme) flags.Add("--find-readme");
+		if (command.IncludeData) flags.Add("--include-data");
 		if (command.IncludeStats) flags.Add("--include-stats");
 		if (command.ScopeDir != null) flags.Add($"--scope {command.ScopeDir}");
 		foreach (string excludedDir in command.ExcludeDirs) flags.Add($"--exclude-dir {excludedDir}");
@@ -320,7 +337,9 @@ class Program
 		cmd.ModeArg,
 		cmd.ExcludeDirs,
 		cmd.SearchReadme,
-		cmd.IncludeStats);
+		cmd.IncludeStats,
+		ExcludeScaffoldedModels: cmd.ExcludeScaffoldedModels,
+		IncludeData: cmd.IncludeData);
 
 	/// <summary>
 	/// Promotes a command to the top of the recently used list, asking first only when it is
@@ -357,7 +376,9 @@ class Program
 		solutionName,
 		projectName,
 		options.SearchReadme,
-		options.IncludeStats);
+		options.IncludeStats,
+		options.ExcludeScaffoldedModels,
+		options.IncludeData);
 
 	internal static RunOptions? PromptForOptions()
 	{
@@ -397,9 +418,14 @@ class Program
 		bool includeStats = statsChoice.Equals("report", StringComparison.OrdinalIgnoreCase);
 		bool statsOnly = statsChoice.Equals("console", StringComparison.OrdinalIgnoreCase);
 
+		// Asked last so every earlier question keeps its position for scripted input.
+		bool excludeScaffoldedModels = PromptYesNo("Exclude scaffolded EF Core models (C# only)? [y/N]: ");
+
+		bool includeData = PromptYesNo("Include data files (csv, tsv, jsonl, non-config json)? [y/N]: ");
+
 		Console.WriteLine();
 
-		return new RunOptions(inputPath, customOutputPath, slim, excludeTests, scopeDir, typeArg, modeArg, excludeDirs, searchReadme, includeStats, statsOnly);
+		return new RunOptions(inputPath, customOutputPath, slim, excludeTests, scopeDir, typeArg, modeArg, excludeDirs, searchReadme, includeStats, statsOnly, excludeScaffoldedModels, includeData);
 	}
 
 	static string Prompt(string label)
@@ -428,9 +454,10 @@ class Program
 
 			var analysisOptions = new ProjectAnalysisOptions
 			{
+				ExcludeDirs = options.ExcludeDirs,
+				ExcludeScaffoldedModels = options.ExcludeScaffoldedModels,
 				ExcludeTests = options.ExcludeTests,
 				ScopeDir = options.ScopeDir,
-				ExcludeDirs = options.ExcludeDirs,
 				SearchForReadme = options.SearchReadme,
 			};
 			analysis = analyzer.Analyze(options.InputPath, analysisOptions);
@@ -470,14 +497,17 @@ class Program
 		Extension = analysis.Extension,
 		Slim = options.Slim,
 		ExcludeTests = options.ExcludeTests,
+		ExcludeScaffoldedModels = options.ExcludeScaffoldedModels,
 		SearchForReadme = options.SearchReadme,
 		IncludeStats = options.IncludeStats,
+		IncludeData = options.IncludeData,
 		ScopeDir = options.ScopeDir,
 		ExcludeDirs = options.ExcludeDirs,
 		AllFiles = [.. analysis.AllFiles.Select(e => e.File)],
 		CodeFiles = [.. analysis.CodeFiles.Select(e => e.File)],
 		ConfigFiles = [.. analysis.ConfigFiles.Select(e => e.File)],
 		ScriptFiles = [.. analysis.ScriptFiles.Select(e => e.File)],
+		DataFiles = [.. analysis.DataFiles.Select(e => e.File)],
 		SqlFiles = [.. analysis.SqlFiles.Select(e => e.File)],
 		ReadmeFiles = [.. analysis.ReadmeFiles.Select(e => e.File)],
 		ProjFiles = [.. analysis.ProjFiles.Select(e => e.File)],

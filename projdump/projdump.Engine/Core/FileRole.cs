@@ -8,6 +8,7 @@ public enum FileRole
 	Model,
 	Config,
 	Script,
+	Data,
 	Sql,
 	Doc,
 	Component,

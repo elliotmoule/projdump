@@ -81,7 +81,10 @@ static class CSharpFileClassifier
 		if (IsConfigFile(f))
             return FileRole.Config;
 
-        if (EntryPointNames.Contains(f.Name, StringComparer.OrdinalIgnoreCase))
+		if (DataFileClassifier.IsDataFile(f))
+			return FileRole.Data;
+
+		if (EntryPointNames.Contains(f.Name, StringComparer.OrdinalIgnoreCase))
             return FileRole.EntryPoint;
 
         if (f.Extension.Equals(".cs", StringComparison.OrdinalIgnoreCase))

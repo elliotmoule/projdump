@@ -35,6 +35,38 @@ public class CSharpAnalyzerIntegrationTests
 	}
 
 	[Test]
+	public void Analyze_ExcludeScaffoldedModelsOff_KeepsScaffoldedFiles()
+	{
+		using var temp = new TempProjectDirectory();
+		string csprojPath = BuildBasicProject(temp);
+		temp.WriteFile(Path.Combine("Data", "ShopContext.cs"), "public virtual DbSet<Order> Orders { get; set; } partial void OnModelCreatingPartial(ModelBuilder modelBuilder);");
+		temp.WriteFile(Path.Combine("Data", "Order.cs"), "public partial class Order { }");
+
+		var analysis = new CSharpAnalyzer().Analyze(csprojPath, new ProjectAnalysisOptions());
+
+		Assert.That(analysis.AllFiles.Select(f => f.File.Name), Does.Contain("ShopContext.cs"));
+	}
+
+	[Test]
+	public void Analyze_ExcludeScaffoldedModelsOn_DropsContextAndEntities()
+	{
+		using var temp = new TempProjectDirectory();
+		string csprojPath = BuildBasicProject(temp);
+		temp.WriteFile(Path.Combine("Data", "ShopContext.cs"), "public virtual DbSet<Order> Orders { get; set; } partial void OnModelCreatingPartial(ModelBuilder modelBuilder);");
+		temp.WriteFile(Path.Combine("Data", "Order.cs"), "public partial class Order { }");
+
+		var analysis = new CSharpAnalyzer().Analyze(csprojPath, new ProjectAnalysisOptions { ExcludeScaffoldedModels = true });
+
+		var names = analysis.AllFiles.Select(f => f.File.Name).ToList();
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(names, Does.Not.Contain("ShopContext.cs"));
+			Assert.That(names, Does.Not.Contain("Order.cs"));
+			Assert.That(names, Does.Contain("Program.cs"));
+		}
+	}
+
+	[Test]
 	public void Analyze_PackagesLockFile_IsExcluded()
 	{
 		using var temp = new TempProjectDirectory();
@@ -428,7 +460,26 @@ public class CSharpAnalyzerIntegrationTests
         Assert.That(new CSharpAnalyzer().CanHandle(temp.RootPath), Is.False);
     }
 
-    [Test]
+	[Test]
+	public void Analyze_DataFiles_LandInDataFilesNotConfigFiles()
+	{
+		using var temp = new TempProjectDirectory();
+		string csprojPath = BuildBasicProject(temp);
+		temp.WriteFile(Path.Combine("Data", "products.csv"), "Id,Name");
+		temp.WriteFile(Path.Combine("Data", "orders.json"), "[]");
+		temp.WriteFile(Path.Combine("Properties", "launchSettings.json"), "{}");
+
+		var analysis = new CSharpAnalyzer().Analyze(csprojPath, new ProjectAnalysisOptions());
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(analysis.DataFiles.Select(f => f.File.Name), Is.EquivalentTo(new[] { "orders.json", "products.csv" }));
+			Assert.That(analysis.DataFiles.Select(f => f.Role), Has.All.EqualTo(FileRole.Data));
+			Assert.That(analysis.ConfigFiles.Select(f => f.File.Name), Does.Contain("appsettings.json"));
+		}
+	}
+
+	[Test]
     public void Analyze_DirectoryInput_PrefersSlnxOverSln_WhenBothExist()
     {
         using var temp = new TempProjectDirectory();

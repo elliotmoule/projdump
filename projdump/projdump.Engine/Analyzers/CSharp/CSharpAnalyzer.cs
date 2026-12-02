@@ -71,7 +71,14 @@ public sealed class CSharpAnalyzer : IProjectAnalyzer
             .ThenBy(f => f.Name)
             .ToList();
 
-        var allFiles = allFileInfos
+		// Needs file contents, so it runs once over the survivors rather than per file in the filter chain.
+		if (options.ExcludeScaffoldedModels)
+		{
+			var scaffoldedFilter = new ScaffoldedEfModelExclusionFilter(ScaffoldedEfModelLocator.Locate(allFileInfos));
+			allFileInfos = [.. allFileInfos.Where(f => !scaffoldedFilter.IsExcluded(f))];
+		}
+
+		var allFiles = allFileInfos
             .Select(f => new FileEntry { File = f, Role = CSharpFileClassifier.AssignRole(f, TestFileDetector) })
             .ToList();
 
@@ -93,6 +100,11 @@ public sealed class CSharpAnalyzer : IProjectAnalyzer
 			.OrderBy(f => ScriptFileClassifier.ScriptFilePriority(f, rootDir))
 			.ThenBy(f => f.DirectoryName)
 			.ThenBy(f => f.Name)
+			.Select(f => new FileEntry { File = f, Role = CSharpFileClassifier.AssignRole(f, TestFileDetector) })
+			.ToList();
+
+		var dataFiles = allFileInfos
+			.Where(f => DataFileClassifier.IsDataFile(f) && !CSharpFileClassifier.IsConfigFile(f))
 			.Select(f => new FileEntry { File = f, Role = CSharpFileClassifier.AssignRole(f, TestFileDetector) })
 			.ToList();
 
@@ -132,6 +144,7 @@ public sealed class CSharpAnalyzer : IProjectAnalyzer
             CodeFiles = codeFiles,
             ConfigFiles = configFiles,
 			ScriptFiles = scriptFiles,
+			DataFiles = dataFiles,
 			SqlFiles = sqlFiles,
 			ReadmeFiles = readmeFiles,
 			ProjFiles = projFiles,

@@ -7,7 +7,7 @@ public sealed class WebApiMode : IDumpMode
 {
 	public string ModeKey => "webapi";
 
-	// Script and Sql are deliberately absent: deploy scripts and schema both describe how the API runs.
+	// Script, Data and Sql are deliberately absent: deploy scripts, seed data and schema all describe how the API runs.
 	static readonly HashSet<FileRole> ExcludedRoles = [FileRole.Component, FileRole.Style, FileRole.Asset];
 
 	/// <summary>
@@ -21,11 +21,12 @@ public sealed class WebApiMode : IDumpMode
 		var codeFiles = Filter(analysis.CodeFiles);
 		var configFiles = Filter(analysis.ConfigFiles);
 		var scriptFiles = Filter(analysis.ScriptFiles);
+		var dataFiles = Filter(analysis.DataFiles);
 		var sqlFiles = Filter(analysis.SqlFiles);
 		var readmeFiles = Filter(analysis.ReadmeFiles);
 		var projFiles = Filter(analysis.ProjFiles);
 
-		return analysis.WithFiles(allFiles, codeFiles, configFiles, scriptFiles, sqlFiles, readmeFiles, projFiles);
+		return analysis.WithFiles(allFiles, codeFiles, configFiles, scriptFiles, dataFiles, sqlFiles, readmeFiles, projFiles);
 	}
 
 	static List<FileEntry> Filter(IReadOnlyList<FileEntry> files) =>

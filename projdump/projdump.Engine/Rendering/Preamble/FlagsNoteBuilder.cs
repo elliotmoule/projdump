@@ -25,7 +25,9 @@ sealed class FlagsNoteBuilder : IReportPreambleBuilder
 		var activeFlags = new List<string>();
 		if (request.Slim) activeFlags.Add("`--slim`");
 		if (request.ExcludeTests) activeFlags.Add("`--exclude-tests`");
+		if (request.ExcludeScaffoldedModels) activeFlags.Add("`--exclude-scaffolded`");
 		if (request.SearchForReadme) activeFlags.Add("`--find-readme`");
+		if (request.IncludeData) activeFlags.Add("`--include-data`");
 		if (request.IncludeStats) activeFlags.Add("`--include-stats`");
 		if (request.ScopeDir != null) activeFlags.Add($"`--scope {request.ScopeDir}`");
 		foreach (var dir in request.ExcludeDirs) activeFlags.Add($"`--exclude-dir {dir}`");

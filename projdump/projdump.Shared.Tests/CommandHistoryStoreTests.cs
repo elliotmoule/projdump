@@ -49,6 +49,16 @@ public class CommandHistoryStoreTests
 	}
 
 	[Test]
+	public void RecordUseThenLoad_ExcludeScaffoldedModelsSet_RoundTrips()
+	{
+		using var temp = new TempJsonFile();
+
+		CommandHistoryStore.RecordUse(MakeCommand() with { ExcludeScaffoldedModels = true }, temp.FilePath);
+
+		Assert.That(CommandHistoryStore.Load(temp.FilePath).Single().ExcludeScaffoldedModels, Is.True);
+	}
+
+	[Test]
 	public void RecordUseThenLoad_RoundTripsCorrectly()
 	{
 		using var temp = new TempJsonFile();
@@ -217,6 +227,16 @@ public class CommandHistoryStoreTests
 
 		Assert.That(path, Does.Contain("projdump"));
 		Assert.That(path, Does.EndWith("command-history.json"));
+	}
+
+	[Test]
+	public void RecordUseThenLoad_IncludeDataSet_RoundTrips()
+	{
+		using var temp = new TempJsonFile();
+
+		CommandHistoryStore.RecordUse(MakeCommand() with { IncludeData = true }, temp.FilePath);
+
+		Assert.That(CommandHistoryStore.Load(temp.FilePath).Single().IncludeData, Is.True);
 	}
 
 	[Test]

@@ -26,7 +26,28 @@ public class ProgramPromptForOptionsTests
         Assert.That(options.ModeArg, Is.EqualTo("webapi"));
     }
 
-    [TestCase("MyApp.sln")]
+	[Test]
+	public void PromptForOptions_ScaffoldedAnsweredYes_SetsExcludeScaffoldedModels()
+	{
+		using var input = new ConsoleInputScope(
+			"MyApp.csproj", // path
+			"",             // output
+			"n",            // slim
+			"n",            // exclude-tests
+			"n",            // find-readme
+			"",             // scope
+			"",             // exclude-dirs
+			"",             // type
+			"",             // mode
+			"",             // stats
+			"y");           // exclude-scaffolded
+
+		var options = Program.PromptForOptions();
+
+		Assert.That(options!.ExcludeScaffoldedModels, Is.True);
+	}
+
+	[TestCase("MyApp.sln")]
     [TestCase("MyApp.slnx")]
     public void PromptForOptions_SolutionInput_SkipsModeQuestion(string solutionPath)
     {
@@ -101,6 +122,28 @@ public class ProgramPromptForOptionsTests
 		var options = Program.PromptForOptions();
 
 		Assert.That(options!.SearchReadme, Is.True);
+	}
+
+	[Test]
+	public void PromptForOptions_IncludeDataAnsweredYes_SetsIncludeData()
+	{
+		using var input = new ConsoleInputScope(
+			"MyApp.csproj", // path
+			"",             // output
+			"n",            // slim
+			"n",            // exclude-tests
+			"n",            // find-readme
+			"",             // scope
+			"",             // exclude-dirs
+			"",             // type
+			"",             // mode
+			"",             // stats
+			"n",            // exclude-scaffolded
+			"y");           // include-data
+
+		var options = Program.PromptForOptions();
+
+		Assert.That(options!.IncludeData, Is.True);
 	}
 
 	[TestCase("report", true, false)]

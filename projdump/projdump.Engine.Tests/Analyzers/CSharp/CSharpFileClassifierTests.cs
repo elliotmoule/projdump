@@ -61,7 +61,13 @@ public class CSharpFileClassifierTests
         Assert.That(CSharpFileClassifier.AssignRole(new FileInfo("Program.cs"), NeverTest), Is.EqualTo(FileRole.EntryPoint));
     }
 
-    [Test]
+	[Test]
+	public void AssignRole_CsvFile_ReturnsData()
+	{
+		Assert.That(CSharpFileClassifier.AssignRole(new FileInfo(FakePaths.Combine("Data", "products.csv")), NeverTest), Is.EqualTo(FileRole.Data));
+	}
+
+	[Test]
     public void AssignRole_ReturnsApiSurface_ForControllerFile()
     {
         Assert.That(CSharpFileClassifier.AssignRole(new FileInfo("OrdersController.cs"), NeverTest), Is.EqualTo(FileRole.ApiSurface));

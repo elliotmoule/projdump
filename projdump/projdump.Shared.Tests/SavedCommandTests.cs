@@ -17,6 +17,22 @@ public class SavedCommandTests
 		"MyApp.Api");
 
 	[Test]
+	public void HasSameOptions_ExcludeScaffoldedModelsDiffers_ReturnsFalse()
+	{
+		var original = MakeCommand();
+
+		Assert.That(original.HasSameOptions(original with { ExcludeScaffoldedModels = !original.ExcludeScaffoldedModels }), Is.False);
+	}
+
+	[Test]
+	public void HasSameOptions_IncludeDataDiffers_ReturnsFalse()
+	{
+		var original = MakeCommand();
+
+		Assert.That(original.HasSameOptions(original with { IncludeData = !original.IncludeData }), Is.False);
+	}
+
+	[Test]
 	public void HasSameOptions_IgnoresTimestampAndDisplayNames()
 	{
 		var original = MakeCommand();
