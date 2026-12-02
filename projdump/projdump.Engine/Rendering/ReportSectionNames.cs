@@ -5,6 +5,7 @@ public static class ReportSectionNames
 {
 	public const string AppCode = "App Code";
 	public const string Configuration = "Configuration";
+	public const string Data = "Data";
 	public const string Database = "Database";
 	public const string Documentation = "Documentation";
 	public const string Flags = "Flags";

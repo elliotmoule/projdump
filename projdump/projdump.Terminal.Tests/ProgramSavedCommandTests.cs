@@ -248,6 +248,16 @@ public class ProgramSavedCommandTests
 	}
 
 	[Test]
+	public void ToSavedCommand_ThenToRunOptions_PreservesIncludeData()
+	{
+		var original = MakeOptions() with { IncludeData = true };
+
+		var roundTripped = Program.ToRunOptions(Program.ToSavedCommand(original));
+
+		Assert.That(roundTripped.IncludeData, Is.True);
+	}
+
+	[Test]
 	public void RecordCommandUse_StatsOnlyRun_DoesNotWriteHistory()
 	{
 		using var temp = new TempProjectDirectory();
@@ -259,6 +269,16 @@ public class ProgramSavedCommandTests
 		Program.RecordCommandUse(MakeOptions() with { StatsOnly = true }, Succeeded(), offerToSave: true);
 
 		Assert.That(File.Exists(historyPath), Is.False);
+	}
+
+	[Test]
+	public void ToSavedCommand_ThenToRunOptions_PreservesExcludeScaffoldedModels()
+	{
+		var original = MakeOptions() with { ExcludeScaffoldedModels = true };
+
+		var roundTripped = Program.ToRunOptions(Program.ToSavedCommand(original));
+
+		Assert.That(roundTripped.ExcludeScaffoldedModels, Is.True);
 	}
 
 	[Test]

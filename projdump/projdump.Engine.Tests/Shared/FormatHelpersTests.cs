@@ -44,6 +44,10 @@ public class FormatHelpersTests
 	[TestCase(".bash", "bash")]
 	[TestCase(".zsh", "bash")]
     [TestCase(".sql", "sql")]
+	[TestCase(".jsonl", "json")]
+	[TestCase(".ndjson", "json")]
+	[TestCase(".csv", "csv")]
+	[TestCase(".tsv", "tsv")]
 	public void GetMarkdownLanguage_ReturnsExpectedLanguage(string extension, string expected)
     {
         Assert.That(FormatHelpers.GetMarkdownLanguage(extension), Is.EqualTo(expected));

@@ -52,6 +52,24 @@ public class VueProjectAnalyzerIntegrationTests
 	}
 
 	[Test]
+	public void Analyze_LockFiles_AreExcluded()
+	{
+		using var temp = new TempProjectDirectory();
+		BuildBasicProject(temp);
+		temp.WriteFile("package-lock.json", "{}");
+		temp.WriteFile("pnpm-lock.yaml", "lockfileVersion: 9");
+
+		var analysis = new VueProjectAnalyzer().Analyze(temp.RootPath, new ProjectAnalysisOptions());
+
+		var names = analysis.AllFiles.Select(f => f.File.Name).ToList();
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(names, Does.Not.Contain("package-lock.json"));
+			Assert.That(names, Does.Not.Contain("pnpm-lock.yaml"));
+		}
+	}
+
+	[Test]
     public void CanHandle_ReturnsTrue_ForDirectoryWithVuePackageJson()
     {
         using var temp = new TempProjectDirectory();

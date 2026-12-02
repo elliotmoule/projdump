@@ -75,7 +75,13 @@ public class VueFileClassifierTests
         Assert.That(VueFileClassifier.AssignRole(new FileInfo("OrderList.spec.ts"), AlwaysTest), Is.EqualTo(FileRole.Test));
     }
 
-    [Test]
+	[Test]
+	public void AssignRole_NonConfigJson_ReturnsData()
+	{
+		Assert.That(VueFileClassifier.AssignRole(new FileInfo(FakePaths.Combine("src", "fixtures", "products.json")), NeverTest), Is.EqualTo(FileRole.Data));
+	}
+
+	[Test]
     public void AssignRole_ReturnsBuild_ForPackageJson()
     {
         Assert.That(VueFileClassifier.AssignRole(new FileInfo("package.json"), NeverTest), Is.EqualTo(FileRole.Build));

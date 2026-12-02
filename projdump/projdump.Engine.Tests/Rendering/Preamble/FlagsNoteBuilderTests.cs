@@ -23,12 +23,12 @@ public class FlagsNoteBuilderTests
 	public void Build_EveryFlag_ListsEachInOrder()
 	{
 		var request = ReportRenderRequestFactory.Create(
-			RootDir, slim: true, excludeTests: true, searchForReadme: true, includeStats: true, scopeDir: "src", excludeDirs: ["wwwroot", "docs"]);
+			RootDir, slim: true, excludeTests: true, excludeScaffoldedModels: true, searchForReadme: true, includeData: true, includeStats: true, scopeDir: "src", excludeDirs: ["wwwroot", "docs"]);
 
 		string markdown = _builder.Build(request, EmptyStatistics)!.ToMarkdown();
 
 		Assert.That(markdown, Does.Contain(
-			"> **Flags:** `--slim`, `--exclude-tests`, `--find-readme`, `--include-stats`, `--scope src`, `--exclude-dir wwwroot`, `--exclude-dir docs`"));
+			"> **Flags:** `--slim`, `--exclude-tests`, `--exclude-scaffolded`, `--find-readme`, `--include-data`, `--include-stats`, `--scope src`, `--exclude-dir wwwroot`, `--exclude-dir docs`"));
 	}
 
 	[Test]

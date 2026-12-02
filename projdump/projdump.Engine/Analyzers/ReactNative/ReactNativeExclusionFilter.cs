@@ -6,11 +6,6 @@ sealed class ReactNativeExclusionFilter : IFileExclusionFilter
 {
 	static readonly HashSet<string> ExcludedFileNames = new(StringComparer.OrdinalIgnoreCase)
 	{
-		"package-lock.json",
-		"yarn.lock",
-		"pnpm-lock.yaml",
-		"Podfile.lock",
-		"Gemfile.lock",
 		"gradlew",
 		"gradlew.bat",
 		"local.properties",
@@ -59,5 +54,5 @@ sealed class ReactNativeExclusionFilter : IFileExclusionFilter
 	public bool IsExcluded(FileInfo f) =>
 		ExcludedFileNames.Contains(f.Name) ||
 		ExcludedFileSuffixes.Any(suffix => f.Name.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) ||
-		ExcludedPathSegments.Any(seg => f.FullName.Contains(seg));
+		ExcludedPathSegments.Any(seg => f.FullName.Contains(seg, StringComparison.OrdinalIgnoreCase));
 }

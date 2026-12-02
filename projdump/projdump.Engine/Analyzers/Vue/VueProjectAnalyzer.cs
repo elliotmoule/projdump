@@ -9,6 +9,7 @@ public sealed class VueProjectAnalyzer : IProjectAnalyzer
 	static readonly IFileExclusionFilter ExclusionFilter = new CompositeExclusionFilter(
 		new VcsAndToolingExclusionFilter(),
 		new MinifiedAssetExclusionFilter(),
+		new LockFileExclusionFilter(),
 		new VueExclusionFilter());
 
 	static readonly ITestFileDetector TestFileDetector = new CompositeTestFileDetector(
@@ -91,6 +92,11 @@ public sealed class VueProjectAnalyzer : IProjectAnalyzer
 			.Select(f => new FileEntry { File = f, Role = VueFileClassifier.AssignRole(f, TestFileDetector) })
 			.ToList();
 
+		var dataFiles = allFileInfos
+			.Where(f => DataFileClassifier.IsDataFile(f) && !VueFileClassifier.IsConfigFile(f))
+			.Select(f => new FileEntry { File = f, Role = VueFileClassifier.AssignRole(f, TestFileDetector) })
+			.ToList();
+
 		var sqlFiles = allFileInfos
 			.Where(SqlFileClassifier.IsSqlFile)
 			.OrderBy(f => SqlFileClassifier.SqlFilePriority(f, rootDir))
@@ -120,6 +126,7 @@ public sealed class VueProjectAnalyzer : IProjectAnalyzer
 			CodeFiles = codeFiles,
 			ConfigFiles = configFiles,
 			ScriptFiles = scriptFiles,
+			DataFiles = dataFiles,
 			SqlFiles = sqlFiles,
 			ReadmeFiles = readmeFiles,
 			ProjFiles = projFiles,

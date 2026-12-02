@@ -6,56 +6,58 @@ namespace projdump.Engine.Tests.Analyzers.CSharp;
 [TestFixture]
 public class CSharpExclusionFilterTests
 {
-    readonly CSharpExclusionFilter _filter = new();
+	readonly CSharpExclusionFilter _filter = new();
 
-    [Test]
-    public void IsExcluded_ReturnsTrue_ForBinFolder()
-    {
-        var path = FakePaths.Combine("MyApp", "bin", "Debug", "MyApp.dll");
-        Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
-    }
+	static FileInfo FixtureFile(params string[] segments) => new(FakePaths.Combine(segments));
 
-    [Test]
-    public void IsExcluded_ReturnsTrue_ForObjFolder()
-    {
-        var path = FakePaths.Combine("MyApp", "obj", "Debug", "MyApp.dll");
-        Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
-    }
+	[TestCase("AssemblyInfo.cs")]
+	[TestCase("GlobalUsings.cs")]
+	[TestCase("GlobalUsings.g.cs")]
+	public void IsExcluded_BoilerplateFileName_ReturnsTrue(string fileName)
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", fileName)), Is.True);
+	}
 
-    [Test]
-    public void IsExcluded_ReturnsTrue_ForVsFolder()
-    {
-        var path = FakePaths.Combine("MyApp", ".vs", "config");
-        Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
-    }
+	[TestCase("bin")]
+	[TestCase("obj")]
+	[TestCase(".vs")]
+	[TestCase("Migrations")]
+	public void IsExcluded_BuildOrToolingFolder_ReturnsTrue(string folder)
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", folder, "Debug", "Thing.cs")), Is.True);
+	}
 
-    [Test]
-    public void IsExcluded_ReturnsTrue_ForMigrationsFolder()
-    {
-        var path = FakePaths.Combine("MyApp", "Migrations", "20240101_Init.cs");
-        Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.True);
-    }
+	[TestCase("Bin")]
+	[TestCase("OBJ")]
+	[TestCase("migrations")]
+	public void IsExcluded_BuildOrToolingFolderInDifferentCase_ReturnsTrue(string folder)
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", folder, "Debug", "Thing.cs")), Is.True);
+	}
 
-    [TestCase("AssemblyInfo.cs")]
-    [TestCase("GlobalUsings.cs")]
-    [TestCase("GlobalUsings.g.cs")]
-    public void IsExcluded_ReturnsTrue_ForBoilerplateFileNames(string fileName)
-    {
-        Assert.That(_filter.IsExcluded(new FileInfo(fileName)), Is.True);
-    }
+	[TestCase("MainWindow.designer.cs")]
+	[TestCase("Reference.g.cs")]
+	[TestCase("Reference.g.i.cs")]
+	public void IsExcluded_GeneratedFileSuffix_ReturnsTrue(string fileName)
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", fileName)), Is.True);
+	}
 
-    [TestCase("MainWindow.designer.cs")]
-    [TestCase("Reference.g.cs")]
-    [TestCase("Reference.g.i.cs")]
-    public void IsExcluded_ReturnsTrue_ForGeneratedFileSuffixes(string fileName)
-    {
-        Assert.That(_filter.IsExcluded(new FileInfo(fileName)), Is.True);
-    }
+	[Test]
+	public void IsExcluded_HandWrittenWwwrootScript_ReturnsFalse()
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", "wwwroot", "js", "site.js")), Is.False);
+	}
 
-    [Test]
-    public void IsExcluded_ReturnsFalse_ForRegularSourceFile()
-    {
-        var path = FakePaths.Combine("src", "OrderService.cs");
-        Assert.That(_filter.IsExcluded(new FileInfo(path)), Is.False);
-    }
+	[Test]
+	public void IsExcluded_RegularSourceFile_ReturnsFalse()
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", "src", "OrderService.cs")), Is.False);
+	}
+
+	[Test]
+	public void IsExcluded_WwwrootLibFolder_ReturnsTrue()
+	{
+		Assert.That(_filter.IsExcluded(FixtureFile("MyApp", "wwwroot", "lib", "jquery", "dist", "jquery.js")), Is.True);
+	}
 }

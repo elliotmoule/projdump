@@ -18,6 +18,7 @@ public class MarkdownReportRendererIntegrationTests
 		bool includeConfig = true,
 		bool includeScript = false,
 		bool includeSql = false,
+		bool includeData = false,
 		bool includeStats = false)
 	{
 		string csprojPath = temp.WriteFile("MyApp.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>");
@@ -26,6 +27,7 @@ public class MarkdownReportRendererIntegrationTests
 		string readmePath = temp.WriteFile("README.md", "# MyApp\n\nSample readme content.");
 		string scriptPath = temp.WriteFile("deploy.ps1", "Write-Host 'deploying'");
 		string sqlPath = temp.WriteFile("schema.sql", "CREATE TABLE Orders (Id INT PRIMARY KEY);");
+		string dataPath = temp.WriteFile("seed.csv", "Id,Name\n1,Widget");
 
 		var inputFileInfo = new FileInfo(csprojPath);
 		var allFiles = new List<FileInfo> { new(csprojPath), new(programPath), new(configPath), new(readmePath) };
@@ -46,11 +48,15 @@ public class MarkdownReportRendererIntegrationTests
 			CodeFiles = [new FileInfo(programPath)],
 			ConfigFiles = includeConfig ? [new FileInfo(configPath)] : [],
 			ScriptFiles = includeScript ? [new FileInfo(scriptPath)] : [],
+			DataFiles = [new FileInfo(dataPath)],
+			IncludeData = includeData,
 			SqlFiles = includeSql ? [new FileInfo(sqlPath)] : [],
 			ReadmeFiles = includeReadme ? [new FileInfo(readmePath)] : [],
 			ProjFiles = [new FileInfo(csprojPath)],
 		};
 	}
+
+	static readonly string DataHeading = $"## Data{Environment.NewLine}";
 
 	static RenderedReport Render(ReportRenderRequest request)
 		=> ReportRendererFactory.Create().Render(request);
@@ -173,6 +179,32 @@ public class MarkdownReportRendererIntegrationTests
 		string output = Render(request).Markdown;
 
 		Assert.That(output, Does.Not.Contain("**Flags:**"));
+	}
+
+	[Test]
+	public void Render_IncludeDataOff_OmitsDataSection()
+	{
+		using var temp = new TempProjectDirectory();
+		var request = BuildRequest(temp, isSolution: false);
+
+		Assert.That(Render(request).Markdown, Does.Not.Contain(DataHeading));
+	}
+
+	[Test]
+	public void Render_IncludeDataOn_PlacesDataBetweenScriptsAndDatabase()
+	{
+		using var temp = new TempProjectDirectory();
+		var request = BuildRequest(temp, isSolution: false, includeScript: true, includeSql: true, includeData: true);
+
+		string output = Render(request).Markdown;
+		int dataIndex = output.IndexOf(DataHeading, StringComparison.Ordinal);
+
+		using (Assert.EnterMultipleScope())
+		{
+			Assert.That(dataIndex, Is.GreaterThan(output.IndexOf("## Scripts", StringComparison.Ordinal)));
+			Assert.That(dataIndex, Is.LessThan(output.IndexOf("## Database", StringComparison.Ordinal)));
+			Assert.That(output, Does.Contain("```csv"));
+		}
 	}
 
 	[Test]

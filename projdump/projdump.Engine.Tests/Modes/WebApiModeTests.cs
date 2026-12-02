@@ -7,7 +7,19 @@ namespace projdump.Engine.Tests.Modes;
 [TestFixture]
 public class WebApiModeTests
 {
-    [Test]
+	[Test]
+	public void Apply_DataFile_IsKept()
+	{
+		// Seed data and fixtures describe what the API serves, so webapi mode leaves them alone.
+		var analysis = ProjectAnalysisFactory.Create(
+			ProjectAnalysisFactory.Entry("products.csv", FileRole.Data));
+
+		var result = new WebApiMode().Apply(analysis);
+
+		Assert.That(result.AllFiles, Has.Count.EqualTo(1));
+	}
+
+	[Test]
     public void Apply_DropsComponentStyleAndAssetFiles()
     {
         var analysis = ProjectAnalysisFactory.Create(

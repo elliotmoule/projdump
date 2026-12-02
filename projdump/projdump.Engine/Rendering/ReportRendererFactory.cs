@@ -34,6 +34,8 @@ public static class ReportRendererFactory
 			new FileListSectionBuilder(blockFactory, ReportSectionNames.ProjectDependencies, request => request.ProjFiles, renderWhenEmpty: true),
 			new FileListSectionBuilder(blockFactory, ReportSectionNames.Configuration, request => request.ConfigFiles),
 			new FileListSectionBuilder(blockFactory, ReportSectionNames.Scripts, request => request.ScriptFiles),
+			// Opt-in: fixtures and exports can dwarf the code, so they render only with --include-data.
+			new FileListSectionBuilder(blockFactory, ReportSectionNames.Data, request => request.IncludeData ? request.DataFiles : []),
 			new FileListSectionBuilder(blockFactory, ReportSectionNames.Database, request => request.SqlFiles),
 			new FileListSectionBuilder(blockFactory, ReportSectionNames.AppCode, request => request.CodeFiles, renderWhenEmpty: true),
 		];

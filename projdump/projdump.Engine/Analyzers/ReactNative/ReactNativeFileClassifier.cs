@@ -144,6 +144,9 @@ sealed class ReactNativeFileClassifier
 		if (IsConfigFile(f))
 			return FileRole.Config;
 
+		if (DataFileClassifier.IsDataFile(f))
+			return FileRole.Data;
+
 		if (IsEntryPoint(f) || IsRoutingRootLayout(f))
 			return FileRole.EntryPoint;
 

@@ -5,7 +5,15 @@ namespace projdump.Terminal.Tests;
 [TestFixture]
 public class ProgramParseArgsTests
 {
-    [Test]
+	[Test]
+	public void ParseArgs_ExcludeScaffoldedFlag_SetsExcludeScaffoldedModels()
+	{
+		var options = Program.ParseArgs(["MyApp.sln", "--exclude-scaffolded"]);
+
+		Assert.That(options!.ExcludeScaffoldedModels, Is.True);
+	}
+
+	[Test]
     public void ParseArgs_SinglePositionalArg_SetsInputPathOnly()
     {
         var options = Program.ParseArgs(["MyApp.sln"]);
@@ -177,6 +185,14 @@ public class ProgramParseArgsTests
 		var options = Program.ParseArgs(["MyApp.sln"]);
 
 		Assert.That(options!.SearchReadme, Is.False);
+	}
+
+	[Test]
+	public void ParseArgs_IncludeDataFlag_SetsIncludeData()
+	{
+		var options = Program.ParseArgs(["MyApp.sln", "--include-data"]);
+
+		Assert.That(options!.IncludeData, Is.True);
 	}
 
 	[Test]

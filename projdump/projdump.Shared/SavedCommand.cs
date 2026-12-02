@@ -13,7 +13,9 @@ public sealed record SavedCommand(
 	string? SolutionName = null,
 	string? ProjectName = null,
 	bool SearchReadme = false,
-	bool IncludeStats = false)
+	bool IncludeStats = false,
+	bool ExcludeScaffoldedModels = false,
+	bool IncludeData = false)
 {
 	/// <summary>
 	/// Determines whether another command runs with identical options, ignoring when it was
@@ -26,8 +28,10 @@ public sealed record SavedCommand(
 		PathsMatch(CustomOutputPath, other.CustomOutputPath) &&
 		Slim == other.Slim &&
 		ExcludeTests == other.ExcludeTests &&
+		ExcludeScaffoldedModels == other.ExcludeScaffoldedModels &&
 		SearchReadme == other.SearchReadme &&
 		IncludeStats == other.IncludeStats &&
+		IncludeData == other.IncludeData &&
 		PathsMatch(ScopeDir, other.ScopeDir) &&
 		PathsMatch(TypeArg, other.TypeArg) &&
 		PathsMatch(ModeArg, other.ModeArg) &&
